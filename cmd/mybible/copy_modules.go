@@ -10,7 +10,7 @@ import (
 )
 
 func usage() {
-	fmt.Fprint(flag.CommandLine.Output(), `Usage:
+	_, _ = fmt.Fprint(flag.CommandLine.Output(), `Usage:
   mybible               read, in the terminal
   mybible copy-modules  copy Modules from a phone connected over MTP
 

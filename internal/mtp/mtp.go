@@ -79,7 +79,7 @@ func CopyModules(dest string, out io.Writer) error {
 				failed = append(failed, errs...)
 				continue
 			}
-			fmt.Fprintln(out, name)
+			_, _ = fmt.Fprintln(out, name)
 			if err := copyItem(source+"/"+name, filepath.Join(dest, name)); err != nil {
 				failed = append(failed, name+": "+err.Error())
 				continue
@@ -87,7 +87,7 @@ func CopyModules(dest string, out io.Writer) error {
 			copied++
 		}
 	}
-	fmt.Fprintf(out, "%d files copied to %s\n", copied, dest)
+	_, _ = fmt.Fprintf(out, "%d files copied to %s\n", copied, dest)
 	if len(failed) > 0 {
 		return fmt.Errorf("could not copy some files:\n  %s", strings.Join(failed, "\n  "))
 	}
@@ -119,7 +119,7 @@ func copyTree(src, dest, display string, out io.Writer) (int, []string) {
 			failed = append(failed, errs...)
 			continue
 		}
-		fmt.Fprintln(out, displayChild)
+		_, _ = fmt.Fprintln(out, displayChild)
 		if err := copyItem(srcChild, destChild); err != nil {
 			failed = append(failed, displayChild+": "+err.Error())
 			continue
