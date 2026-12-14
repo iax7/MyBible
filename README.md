@@ -1,150 +1,131 @@
-# mybible
+<h1 align="center">
+  <a href="https://github.com/iax7/MyBible"><img src="favicon.png" alt="mybible" width="72" valign="middle" /></a> mybible
+</h1>
 
-A terminal (TUI) Bible reader for Linux that reads [MyBible](https://mybible.zone) modules in place.
+<p align="center">
+  <a href="https://github.com/iax7/MyBible"><img src="https://img.shields.io/github/stars/iax7/MyBible?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/go-1.27-00ADD8?style=flat&amp;logo=go&amp;logoColor=white" alt="Go 1.27" />
+  <img src="https://img.shields.io/badge/platform-linux-FCC624?style=flat&amp;logo=linux&amp;logoColor=black" alt="Linux" />
+  <img src="https://img.shields.io/badge/modules-in%20place-96DC5A?style=flat" alt="Modules in place" />
+  <img src="https://img.shields.io/badge/interface-terminal-5A0FC8?style=flat" alt="Terminal interface" />
+</p>
 
-MyBible stores each translation as a `.SQLite3` file. This reader opens those files
-read-only — no import, no second copy, no new library to maintain.
+<h2 align="center">Your modules. Your terminal. No import.</h2>
 
-**Status: 0.3.0, pre-release.** The module format handling and the interface are still
-settling, so the installers below start working with the first tagged release.
+<p align="center">
+  A TUI Bible reader for Linux that opens the <code>.SQLite3</code> modules the
+  <a href="https://mybible.zone">MyBible</a> app already downloaded — read-only,
+  in place, with subheadings, footnotes, commentary and cross-references.
+</p>
+
+<h3 align="center"><a href="#install"><ins>Install</ins></a> &nbsp;·&nbsp; <a href="#keys"><ins>Keys</ins></a> &nbsp;·&nbsp; <a href="docs/modules.md"><ins>Modules →</ins></a></h3>
+
+<p align="center">
+  <img src="docs/img/1-reading.png" alt="Reading Génesis 1 in the terminal: a subheading, verse numbers, footnote markers, cross-reference markers and commentary labels" width="960" />
+</p>
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+### Cross-references, without leaving the verse
+
+`[⇅N]` marks every verse your active sets speak to. `x` opens each reference with the passage it points to.
+
+[How study links work →](docs/adr/0006-draw-study-links-from-the-modules.md)
+
+</td>
+<td width="50%">
+  <a href="docs/img/3-references.png"><img src="docs/img/3-references.png" alt="References popup for Salmo 23:1 showing Salmo 79:13, Salmo 80:1 and Isaías 40:11 with their text" width="100%" /></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Commentary from every module you have
+
+Any module that declares itself a commentary is offered under `m`; `Enter` opens it, `Tab` switches, `n` opens the footnotes.
+
+[How modules are read →](docs/adr/0002-read-modules-in-place.md)
+
+</td>
+<td width="50%">
+  <a href="docs/img/2-commentary.png"><img src="docs/img/2-commentary.png" alt="Commentary modal for Salmo 23:1 with a tab per commentary module" width="100%" /></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Find it, then jump
+
+`/` searches the active translation, ignoring case and accents. `v` completes references, and `H` keeps the places you have been.
+
+[Keys →](#keys)
+
+</td>
+<td width="50%">
+  <a href="docs/img/4-search.png"><img src="docs/img/4-search.png" alt="Search results for «vida eterna» across Daniel, Mateo, Marcos, Lucas and Juan" width="100%" /></a>
+</td>
+</tr>
+</table>
+
+**Also in the box:** dark and light themes with per-color overrides · History kept in `history.jsonl` · one binary, no runtime or services.
 
 ## Install
 
+**Status: 0.3.0, pre-release.** Expect breaking changes before 1.0.
+
 ```sh
-mise use -g github:iax7/MyBible        # mise, downloads the release binary
+mise use -g github:iax7/MyBible
 ```
 
-Releases are cut by pushing a `v<version>` tag: CI builds linux on amd64 and
-arm64 and attaches the archives.
+Releases are built for linux/amd64 and linux/arm64 on a `v<version>` tag.
 
-## Build and run
+## Build
 
-Requires Go 1.27.2 or newer: the floor `go.mod` sets, and the 1.27 line `mise.toml` installs.
-
-The simplest way to get that Go is [mise](https://mise.jdx.dev), which reads
-`mise.toml` and installs the pinned toolchain:
+Go 1.27.2 or newer. [mise](https://mise.jdx.dev) installs it from `mise.toml`:
 
 ```sh
 mise install
 mise exec -- go build ./cmd/mybible
-```
-
-Or, inside the directory, `mise activate` / `mise shell` once and use plain `go`.
-
-With a system Go already at 1.27.2+:
-
-```sh
-go build ./cmd/mybible
 ./mybible
 ```
 
-`mybible --version` prints the version.
+With a system Go 1.27.2+, `go build ./cmd/mybible`. `mybible --version` prints the version. CI runs `go build ./...`, `go test ./...` and `golangci-lint run`.
 
 ## Keys
 
-| Key | Action |
+| Keys | Action |
 | --- | --- |
-| `b` | Book |
-| `c` | Chapter |
-| `v` | Go To |
-| `t` | Translation |
-| `m` | Commentary |
-| `X` | Cross-reference modules |
-| `Enter` | Open commentary |
-| `n` | Footnotes |
-| `x` | References |
-| `/` | Search |
-| `H` | History |
-| `L` | Log (only when there are warnings) |
-| `?` | Help |
-| `q` | Quit |
-| `Ctrl-B` | Toggle the top bar |
-| `Esc` | Close a modal |
-| `j` / `↓` | Verse down |
-| `k` / `↑` | Verse up |
-| `Ctrl-D` / `Ctrl-U` | Page down / up |
-| `[` / `]` | Previous / next Chapter |
-| `g` / `G` | Top / bottom of Chapter |
+| `b` `c` `v` `t` | Book · Chapter · Go To · Translation |
+| `m` `Enter` `Tab` `n` | Commentary · open · switch module · Footnotes |
+| `X` `x` | Cross-reference sets · References |
+| `/` `H` `?` `L` `q` | Search · History · Help · Log · Quit |
+| `j` `k` `Ctrl-D` `Ctrl-U` | Verse down/up · page down/up |
+| `[` `]` `g` `G` | Previous/next Chapter · top/bottom |
+| `Esc` `Ctrl-B` | Close modal · toggle top bar |
 
 ## Modules
 
-Modules live in `~/.local/share/mybible` (or `$XDG_DATA_HOME/mybible` when set).
-Drop your `.SQLite3` files there and the reader finds them at startup. To read them
-from somewhere else, set `module_directory` in the config file. Module files are
-opened read-only and are never modified or copied. Module content is mixed-license
-and mostly not redistributable, so no module file belongs in this repository.
+Modules live in `~/.local/share/mybible`; drop your `.SQLite3` files there, or point `module_directory` somewhere else in the config. They are opened read-only — never imported, modified or copied. `mybible copy-modules` pulls them from a phone connected over MTP.
 
-### Getting modules
+[Modules, companions and abbreviations →](docs/modules.md)
 
-The reader downloads nothing: modules are downloaded by the MyBible app on Android.
-With the phone connected in file transfer (MTP) mode, this copies everything from
-the app's data folder into the Module directory:
+## Docs
 
-```sh
-mybible copy-modules
-```
-
-Modules are copied as they are, and the app's `user` folder (bookmarks, notes,
-themes, abbreviations) comes along as a backup. The app's caches, search indexes
-and journals are left out. Files already in the destination are overwritten and
-nothing is ever deleted from it. The command respects `module_directory` from the
-config.
-
-It reaches the phone over MTP with KDE's `kioclient`, the same stack Dolphin uses.
-The app keeps its data in
-`/storage/emulated/0/Android/data/ua.mybible/files/MyBible/` or in
-`/storage/emulated/0/MyBible/`; the command looks in both, and also under any SD
-card the phone mounts.
-
-To copy by hand, the files are in that folder: copy the `.SQLite3` modules, plus
-any companion that came with one (`RV60-s.subheadings.SQLite3` next to
-`RV60.SQLite3`). Android 11+ hides `Android/data` from USB/MTP on some phones; if
-yours does, move the app's data directory or pull the folder with `adb`.
-
-Copying an abbreviation set is only a backup: the reader reads its Preferred set
-from `~/.config/mybible/preferred.abbreviations.json`, described below.
-
-By default, Book names come from the Module, not from the reader: a Spanish
-Translation lists `Gn · Génesis` and completes `Génesis`. The built-in English
-name still works as input — `Genesis 3:16` reaches the same Verse — and a Book's
-number is what identifies it, so changing translations keeps your place.
-
-To keep one set of abbreviations across translations, set
-`preferred_abbreviations = true` in the config. When no set exists yet, the next
-start asks which translation to copy the abbreviations from, then stores them in
-`preferred.abbreviations.json` beside `config.toml` (in `~/.config/mybible` by
-default); edit that file to taste. The file uses MyBible's desired-abbreviation
-format, so it can be shared with the Android app: to start from one of its sets,
-copy it to that path. A Book with no entry keeps the module's abbreviation, and
-turning the option off leaves the reader exactly as it was.
-
-Subheadings are read too. A Translation carries its own in the module's
-`stories` table — the section titles of the printed edition, as `NBLA'05` does
-— or a `subheadings` module named after its Bible supplies them
-(`RV60-s.subheadings.SQLite3` belongs to `RV60.SQLite3`). The companion wins when
-it can be read; the Translation's own headings are the fallback. Either way they
-render above the verses they introduce, and a table that cannot be read is
-reported in the Log.
-
-Commentary modules are found by their declared type, not by file name: every
-module the file calls a `commentaries` module is offered under `m`, whichever
-Bible it was written for. The one you pick labels the verses it covers and opens
-in its own modal on `Enter`, with `Tab` to switch between modules.
-
-Footnotes are shown where the module writes them: the marker the text carries
-(`[1]`, `[1†]`, `ⓐ`) is drawn in the link style, and `n` opens the note — the
-Commentary modal's Footnotes tab, chosen for the translation you are reading.
-`Enter` opens the same modal on the commentary, and `Tab` switches between the
-modules, where a module that declares itself Footnotes puts each note behind its
-marker.
-
-Cross-references come from `.crossreferences.SQLite3` modules. `X` lists them and
-`Space` turns each on or off; every Verse the chosen sets speak to ends with
-`[⇅N]`, N being the number of distinct targets after the sets are merged, the
-most voted link winning when two sets share a target. `x` opens the References
-popup: each reference with the passage it points to, read without leaving the
-Chapter. The sets you choose are kept in `active_crossreferences` in the config.
+- [Modules](docs/modules.md): where files live, `copy-modules`, book names, abbreviations, subheadings.
+- [Architecture decisions](docs/adr/) and [glossary](GLOSSARY.md).
+- [Agent docs](docs/agents/).
 
 ## License
 
 MIT. See `LICENSE`.
+
+---
+
+<p align="center">
+  <sub>mybible is open source under the <a href="LICENSE">MIT License</a>. Built for one reader and a phone full of modules.</sub>
+</p>
