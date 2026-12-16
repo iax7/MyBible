@@ -249,7 +249,9 @@ func (s CrossReferenceSet) Rows(book, chapter int) ([]CrossReference, error) {
 			continue
 		}
 		ref.TargetBook, ref.TargetChapter = target.Number, targetChapter
-		if sourceChapter == chapter {
+		// A reverse set also returns links into this Chapter from another
+		// Book's Chapter of the same number; those are only read backwards.
+		if source.Number == book && sourceChapter == chapter {
 			ref.Book, ref.Chapter = source.Number, sourceChapter
 			references = append(references, ref)
 		}

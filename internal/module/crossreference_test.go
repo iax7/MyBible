@@ -94,6 +94,29 @@ func TestCrossReferenceRowsReadBothDirections(t *testing.T) {
 	}
 }
 
+// A link that points at the Chapter from another Book's Chapter of the same
+// number is only read backwards: its source is not a Verse of this Chapter.
+func TestCrossReferenceRowsReverseKeepsOtherBooksOut(t *testing.T) {
+	dir := t.TempDir()
+	modtest.CrossReferences(t, dir, "OBX.crossreferences.SQLite3",
+		map[string]string{"requires_reverse_processing": "true"},
+		[]modtest.CrossReference{
+			{Book: 10, Chapter: 3, Verse: 15, ToBook: 500, ToChapter: 3, ToVerse: 16, Votes: 4},
+		})
+	sets, _ := DiscoverCrossReferences(dir)
+
+	rows, err := sets[0].Rows(500, 3)
+	if err != nil {
+		t.Fatalf("Rows: %v", err)
+	}
+	want := []CrossReference{
+		{Book: 500, Chapter: 3, Verse: 16, TargetBook: 10, TargetChapter: 3, TargetVerse: 15, Votes: 4},
+	}
+	if !reflect.DeepEqual(rows, want) {
+		t.Errorf("Rows = %+v, want %+v", rows, want)
+	}
+}
+
 func TestCrossReferencesForCoversDeduplicatesAndSorts(t *testing.T) {
 	rows := []CrossReference{
 		{Book: 10, Chapter: 1, Verse: 1, VerseEnd: 3, TargetBook: 20, TargetChapter: 1, TargetVerse: 1, Votes: 2},
